@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>REVOKED | Certificate & App Expired</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-main: #020617;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.25);
+      --accent-strong: #0ea5e9;
+      --danger: #f97373;
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --border-soft: rgba(148, 163, 184, 0.35);
+      --glass: rgba(15, 23, 42, 0.75);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 24px 80px rgba(15, 23, 42, 0.9);
+      --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.45);
+      --blur-strong: 22px;
+      --transition-fast: 0.25s ease-out;
+      --transition-slow: 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    /* Background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.55;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      z-index: -2;
+    }
+
+    .orb.orb-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #0ea5e9, transparent 60%);
+      top: -80px;
+      left: -40px;
+      animation: floatOrb1 18s infinite alternate ease-in-out;
+    }
+
+    .orb.orb-2 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, #22c55e, transparent 60%);
+      bottom: -120px;
+      right: -60px;
+      animation: floatOrb2 22s infinite alternate ease-in-out;
+    }
+
+    .orb.orb-3 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, #6366f1, transparent 60%);
+      bottom: 10%;
+      left: 15%;
+      opacity: 0.35;
+      animation: floatOrb3 26s infinite alternate ease-in-out;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(40px, 60px, 0); }
+    }
+
+    @keyframes floatOrb2 {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-60px, -40px, 0); }
+    }
+
+    @keyframes floatOrb3 {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(30px, -50px, 0); }
+    }
+
+    /* Main container */
+    .shell {
+      width: 100%;
+      max-width: 1120px;
+      border-radius: 32px;
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.08), transparent 55%),
+                  rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(26px);
+      position: relative;
+      overflow: hidden;
+      padding: 1px;
+      animation: shellIn var(--transition-slow) 0.1s both;
+    }
+
+    @keyframes shellIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .shell-inner {
+      border-radius: 30px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+      padding: 26px 26px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 18px;
+      background: conic-gradient(from 210deg, #0ea5e9, #22c55e, #6366f1, #0ea5e9);
+      padding: 2px;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9), var(--shadow-glow);
+    }
+
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: radial-gradient(circle at 20% 0, rgba(248, 250, 252, 0.12), transparent 55%),
+                  rgba(15, 23, 42, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(120deg, rgba(248, 113, 113, 0.12), rgba(248, 113, 113, 0.02));
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f97373;
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.9);
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr);
+      gap: 26px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body {
+        padding: 16px;
+      }
+      .shell-inner {
+        padding: 20px 18px 18px;
+      }
+    }
+
+    /* Left side: main message */
+    .headline-block {
+      position: relative;
+      padding: 18px 18px 20px;
+      border-radius: var(--radius-xl);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      overflow: hidden;
+    }
+
+    .headline-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .badge span {
+      font-size: 0.78rem;
+    }
+
+    .badge-label {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #e5e7eb;
+    }
+
+    .badge-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .headline {
+      font-size: clamp(1.9rem, 3vw, 2.4rem);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    .headline span.accent {
+      background: linear-gradient(120deg, #38bdf8, #22c55e);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .subheadline {
+      font-size: 0.98rem;
+      color: var(--text-soft);
+      max-width: 520px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .subheadline strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .timer-card {
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .timer-digits {
+      display: flex;
+      gap: 8px;
+    }
+
+    .timer-box {
+      min-width: 54px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      text-align: center;
+    }
+
+    .timer-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .timer-unit {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+                  background var(--transition-fast), border-color var(--transition-fast),
+                  color var(--transition-fast);
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, #0ea5e9, #22c55e);
+      color: #0b1120;
+      box-shadow: 0 14px 40px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 18px 50px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(148, 163, 184, 0.6);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.98);
+      border-color: rgba(148, 163, 184, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(0);
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .hint-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .hint-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.78rem;
+    }
+
+    /* Right side: status + timeline */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .status-card {
+      padding: 14px 14px 12px;
+      border-radius: var(--radius-xl);
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 55%),
+                  rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .status-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .status-tag {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .status-item {
+      padding: 8px 9px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .status-label {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 4px;
+    }
+
+    .status-value {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .status-value.danger {
+      color: #fecaca;
+    }
+
+    .status-value.ok {
+      color: #bbf7d0;
+    }
+
+    .status-footnote {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-footnote span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-chip {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* Timeline */
+    .timeline-card {
+      padding: 14px 14px 12px;
+      border-radius: var(--radius-xl);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timeline-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .timeline-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 14px;
+      margin-left: 4px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(148, 163, 184, 0.8), transparent);
+      opacity: 0.7;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 14px;
+      margin-bottom: 10px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -3px;
+      top: 4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #0ea5e9;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+    }
+
+    .timeline-dot.pending {
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .timeline-dot.future {
+      background: #4b5563;
+      box-shadow: 0 0 0 4px rgba(75, 85, 99, 0.2);
+    }
+
+    .timeline-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+
+    .timeline-main {
+      font-size: 0.86rem;
+      color: #e5e7eb;
+      margin-bottom: 2px;
+    }
+
+    .timeline-meta {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    /* Bottom strip */
+    .bottom-strip {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .bottom-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bottom-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.96);
+      font-size: 0.76rem;
+    }
+
+    .bottom-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.78rem;
+      opacity: 0.9;
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .link:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    /* Floating badge */
+    .floating-badge {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(14px);
+    }
+
+    .floating-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    /* Small glow line */
+    .glow-line {
+      position: absolute;
+      inset-inline: 18%;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.9), transparent);
+      opacity: 0.7;
+      filter: blur(0.4px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <main class="shell">
+    <div class="shell-inner">
+      <div class="glow-line"></div>
+
+      <!-- Top bar -->
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-logo">
+            <div class="brand-logo-inner">RVK</div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">REVOKED GATEWAY</div>
+            <div class="brand-sub">Secure signing • Certificate lifecycle</div>
+          </div>
+        </div>
+
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>CERTIFICATE & APP EXPIRED</span>
+        </div>
+      </header>
+
+      <section class="grid">
+        <!-- Left: main message -->
+        <section class="headline-block">
+          <div class="headline-badge-row">
+            <div class="badge">
+              <span class="badge-label">Maintenance window</span>
+              <span>Live</span>
+            </div>
+            <div class="badge-pill">
+              Status: <strong>Renewal in progress</strong>
+            </div>
+          </div>
+
+          <h1 class="headline">
+            Current certificate is <span class="accent">revoked</span>,  
+            a fresh, secure build is on the way.
+          </h1>
+
+          <p class="subheadline">
+            The signing certificate and the current app build have <strong>reached the end of their lifetime</strong>.
+            We are issuing a <strong>new, stable certificate</strong>, rebuilding the app, and hardening the
+            signing pipeline to keep your experience smooth, safe, and future‑proof.
+          </p>
+
+          <div class="timer-card">
+            <div>
+              <div class="timer-label">Estimated renewal window</div>
+              <div style="font-size:0.8rem;color:var(--text-soft);margin-top:2px;">
+                This is a live estimate. The page will update automatically once everything is ready.
+              </div>
+            </div>
+            <div class="timer-digits" id="countdown">
+              <div class="timer-box">
+                <div class="timer-value" id="cd-days">00</div>
+                <div class="timer-unit">Days</div>
+              </div>
+              <div class="timer-box">
+                <div class="timer-value" id="cd-hours">00</div>
+                <div class="timer-unit">Hours</div>
+              </div>
+              <div class="timer-box">
+                <div class="timer-value" id="cd-mins">00</div>
+                <div class="timer-unit">Min</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <a href="#status" class="btn btn-primary">
+              <span class="btn-icon">⚡</span>
+              <span>View live status</span>
+            </a>
+            <a href="#updates" class="btn btn-ghost">
+              <span class="btn-icon">ℹ</span>
+              <span>What we are upgrading</span>
+            </a>
+          </div>
+
+          <div class="hint-row">
+            <div class="hint-pill">
+              No action required from you. Your access will restore automatically after renewal.
+            </div>
+            <span>Bookmark this page to check progress anytime.</span>
+          </div>
+        </section>
+
+        <!-- Right: status + timeline -->
+        <aside class="side-panel" id="status">
+          <div class="status-card">
+            <div class="status-header">
+              <div class="status-title">Live status</div>
+              <div class="status-tag">Updated in real‑time</div>
+            </div>
+
+            <div class="status-grid">
+              <div class="status-item">
+                <div class="status-label">Certificate</div>
+                <div class="status-value danger">Expired / Revoked</div>
+              </div>
+              <div class="status-item">
+                <div class="status-label">New cert</div>
+                <div class="status-value ok">Issuing</div>
+              </div>
+              <div class="status-item">
+                <div class="status-label">App build</div>
+                <div class="status-value ok">Rebuilding</div>
+              </div>
+            </div>
+
+            <div class="status-footnote">
+              <span>
+                <span style="width:7px;height:7px;border-radius:999px;background:#22c55e;"></span>
+                Auto‑restore as soon as signing is complete.
+              </span>
+              <span class="status-chip">No jailbreak • No tricks • Clean signing</span>
+            </div>
+          </div>
+
+          <div class="timeline-card" id="updates">
+            <div class="timeline-header">
+              <div class="timeline-title">Renewal roadmap</div>
+              <div class="timeline-pill">Step‑by‑step progress</div>
+            </div>
+
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-label">Phase 01</div>
+                <div class="timeline-main">Old certificate revoked & access temporarily paused</div>
+                <div class="timeline-meta">
+                  We detected expiry and safely disabled the outdated build to avoid crashes and trust issues.
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot pending"></div>
+                <div class="timeline-label">Phase 02</div>
+                <div class="timeline-main">New certificate issued & verified</div>
+                <div class="timeline-meta">
+                  Fresh certificate with extended lifetime, stronger security, and better compatibility with the latest iOS versions.
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot future"></div>
+                <div class="timeline-label">Phase 03</div>
+                <div class="timeline-main">App rebuilt, signed & uploaded</div>
+                <div class="timeline-meta">
+                  We rebuild the app, sign it with the new certificate, test stability, then push it to the download shelf.
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot future"></div>
+                <div class="timeline-label">Phase 04</div>
+                <div class="timeline-main">Service fully restored</div>
+                <div class="timeline-meta">
+                  You’ll see a “Ready to install” banner here. One tap, and you’re back in with a clean, trusted build.
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Bottom strip -->
+      <footer class="bottom-strip">
+        <div class="bottom-left">
+          <span>We’re rebuilding everything with stability and elegance in mind.</span>
+          <span class="bottom-pill">No revoked pop‑ups • No random crashes • Just smooth signing</span>
+        </div>
+        <div class="bottom-right">
+          <a href="#status" class="link">Refresh status</a>
+          <a href="mailto:support@example.com" class="link">Contact support</a>
+        </div>
+      </footer>
+
+      <div class="floating-badge">
+        <span class="floating-dot"></span>
+        <span>Team is actively working on renewal</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Simple countdown demo (set target time here)
+    const targetTime = new Date();
+    targetTime.setHours(targetTime.getHours() + 12); // +12 hours example
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = targetTime.getTime() - now;
+
+      const days = Math.max(0, Math.floor(distance / (1000 * 60 * 60 * 24)));
+      const hours = Math.max(0, Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+      const mins = Math.max(0, Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)));
+
+      document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 30000); // update every 30s
+  </script>
+</body>
+</html>
